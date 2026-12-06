@@ -4,23 +4,70 @@
 
 <!-- アカウント ID・メールアドレス・トークン・パスワード・画面の URL は書かないでください。`aws sts get-caller-identity` の `Arn` にはメールアドレスが含まれるので貼りません。plan は、problem.md の STEP 3 の手順 5 のコマンド（`terraform show -no-color day7.tfplan | sed ...`）の結果から貼ります。終わらなかった STEP は、空欄のままでかまいません。 -->
 
-- STEP 3 の plan の最後の行：
+- STEP 3 の plan の最後の行：Plan: 36 to add, 0 to change, 0 to destroy.
 - STEP 3 の plan のうち、`aws_lambda_function.chat` のブロック（`# aws_lambda_function.chat will be created` の行から、対応する `}` まで）：
 
-```text
+`  # aws_lambda_function.chat will be created
+  + resource "aws_lambda_function" "chat" {
+      + architectures                  = (known after apply)
+      + arn                            = (known after apply)
+      + code_sha256                    = (known after apply)
+      + filename                       = "./.build/chat_lambda.zip"
+      + function_name                  = "simplechat-chat"
+      + handler                        = "index.lambda_handler"
+      + id                             = (known after apply)
+      + invoke_arn                     = (known after apply)
+      + last_modified                  = (known after apply)
+      + memory_size                    = 128
+      + package_type                   = "Zip"
+      + publish                        = false
+      + qualified_arn                  = (known after apply)
+      + qualified_invoke_arn           = (known after apply)
+      + region                         = "us-east-1"
+      + reserved_concurrent_executions = -1
+      + response_streaming_invoke_arn  = (known after apply)
+      + role                           = (known after apply)
+      + runtime                        = "python3.14"
+      + signing_job_arn                = (known after apply)
+      + signing_profile_version_arn    = (known after apply)
+      + skip_destroy                   = false
+      + source_code_hash               = "97za2F2JQ5p2DkQFhVZZKgsRebHPG5rElraaqnXIPoM="
+      + source_code_size               = (known after apply)
+      + tags_all                       = {
+          + "Environment" = "Dev"
+          + "ManagedBy"   = "Terraform"
+          + "Project"     = "simplechat"
+        }
+      + timeout                        = 30
+      + version                        = (known after apply)
 
+      + environment {
+          + variables = {
+              + "MODEL_ID"                = "us.amazon.nova-lite-v1:0"
+              + "SHARED_BEDROCK_ROLE_ARN" = "arn:aws:iam::<ACCOUNT_ID>:role/simplechat-shared-bedrock"
+            }
+        }
+
+      + ephemeral_storage (known after apply)
+
+      + logging_config (known after apply)
+
+      + tracing_config (known after apply)
+    }
 ```
 
-- STEP 4 の apply の最後の行：
-- STEP 4 の `cloudfront_distribution_id`：
-- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：
+- STEP 4 の apply の最後の行：Apply complete! Resources: 36 added, 0 changed, 0 destroyed.
+- STEP 4 の `cloudfront_distribution_id`：E3M0JYUOKHI5XD
+- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：HTTP/2 401
 - STEP 5 の Lambda のログ（STEP 5 の手順 7 のコマンドで表示された行）：
 
 ```text
-
+2026-12-06T15:55:44.952000+00:00 2026/12/06/[$LATEST]cb3819f21ac549b09a035bd5fdba7c24 Using model: us.amazon.nova-lite-v1:0
+2026-12-06T15:55:47.217000+00:00 2026/12/06/[$LATEST]cb3819f21ac549b09a035bd5fdba7c24 Bedrock response: {"output": {"message": {"content": [{"text": "このチャットボットではさまざまなことができます。以下に主な機能をいくつか紹介します：\n\n1. **情報提供**: 一般的な質問やトピックに関する情報を提供します。例えば、科学、技術、歴史、文化など幅広い分野について質問できます。\n\n2. **アドバイス**: 特定の状況や問題に対するアドバイスを提供します。例えば、学習方法、キャリアの選択、健康管理などに関するアドバイスを求めることができます。\n\n3. **クリエイティブなサポート**: ストーリーのアイデア、詩や曲の歌詞、アイデアのブレインストーミングなど、クリエイティブな作業をサポートします。\n\n4. **学習支援**: 数学、物理、言語学習など、さまざまな科目の質問に答え、説明します。\n\n5. **プログラミングの質問**: プログラミング言語（Python、JavaScript、C++など）に関する質問に答え、コードの例を提供します。\n\n6. **翻訳**: 簡単な文章やフレーズの翻訳をサポートします。\n\n7. **エンターテイメント**: ジョーク、トリビア、映画や本のレコメンデーションなど、エンターテイメントに関する情報を提供します。\n\n8. **スケジュール管理**: 基本的なスケジュール管理やタスクリストの作成をサポートします。\n\n9. **ニュースの概要**: 最近のニュースやトレンドについて簡単な概要を提供します。\n\n10. **心理的サポート**: 基本的な心理的サポートやメンタルヘルスに関するアドバイスを提供しますが、専門的な診断やカウンセリングには適していません。\n\n質問やリクエストがあれば、どうぞお気軽にお尋ねください！"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 9, "outputTokens": 370, "totalTokens": 379, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
 ```
 
 - 気づき・疑問：
+state を Codespace のローカルではなく S3 バケットに保存することで、開発環境を作り直してもインフラの状態を維持・削除できる点や、terraform.tfvars や backend.hcl を .gitignore で除外してアカウントIDやメールアドレスをリポジトリに残さない設計が重要である。
 
 ## 宿題
 
